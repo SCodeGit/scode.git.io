@@ -50,36 +50,6 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
 
-    /* GitHub Calendar Grid Styles */
-    .gh-calendar-container {
-      display: flex;
-      gap: 3px;
-      overflow-x: auto;
-      padding: 10px 0;
-    }
-    .gh-calendar {
-      display: grid;
-      grid-template-columns: repeat(53, minmax(10px, 1fr));
-      gap: 3px;
-    }
-    .gh-week {
-      display: grid;
-      grid-template-rows: repeat(7, 10px);
-      gap: 3px;
-    }
-    .gh-cell, .gh-legend {
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      background: #161b22;
-      display: block;
-    }
-    .gh-level-0 { background: #161b22; }
-    .gh-level-1 { background: #0e4429; }
-    .gh-level-2 { background: #006d32; }
-    .gh-level-3 { background: #26a641; }
-    .gh-level-4 { background: #39d353; }
-
     /* Custom Responsive Utility Layouts */
     .container {
       max-width: 1150px;
@@ -154,10 +124,64 @@
       gap: 1.5rem;
     }
 
-    .grid-5 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    :focus-visible {
+      outline: 3px solid #60a5fa;
+      outline-offset: 3px;
+    }
+
+    .github-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 1rem;
+    }
+
+    .github-toolbar {
+      margin-bottom: 1rem;
+    }
+
+    .github-refresh {
+      border: 1px solid var(--border-dark);
+      border-radius: 0.65rem;
+      padding: 0.55rem 0.8rem;
+      color: var(--text-main);
+      background: var(--card-bg);
+      cursor: pointer;
+    }
+
+    .github-refresh:disabled {
+      cursor: wait;
+      opacity: 0.65;
+    }
+
+    .github-status {
+      min-height: 1.25rem;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .github-error {
+      color: #fca5a5;
+    }
+
+    @media (max-width: 720px) {
+      .container { padding: 0 1rem; }
+      nav .container { height: auto !important; min-height: 4.25rem; flex-wrap: wrap; padding-top: 0.65rem; padding-bottom: 0.65rem; }
+      nav .container > div { order: 3; width: 100%; justify-content: space-between; gap: 0.5rem !important; padding: 0.55rem 0 0.25rem; }
+      nav .container > a:last-child { padding: 0.45rem 0.7rem !important; }
+      main > header { padding: 3.25rem 0 2rem !important; }
+      main > header h1 { font-size: clamp(2.4rem, 11vw, 3.5rem) !important; }
+      #contact .card { padding: 1.5rem !important; }
+      .github-toolbar { align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 
@@ -176,7 +200,7 @@
           "https://github.com/SCodeGit",
           "https://thevaltiss.com",
           "https://scodegit.github.io/SCodeOS/",
-          "https://scode-coepasco.online/",
+          "https://scode-pq.thevaltiss.com/",
           "https://scodegit.github.io/SCodeAI-Models/",
           "https://scodegit.github.io/Bowiri-Traditional-Council/"
         ]
@@ -259,50 +283,30 @@
       </div>
     </header>
 
-    <!-- GitHub Activity Section -->
+    <!-- GitHub Commit Count -->
     <section id="github" style="padding: 3rem 0;" aria-labelledby="github-heading">
       <div style="text-align: center; margin-bottom: 2rem;">
-        <span style="color: var(--brand-blue); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em;" class="font-mono">Open Source Footprint</span>
-        <h2 id="github-heading" style="font-size: 1.75rem; font-weight: 700; color: #fff; margin-top: 0.5rem;">Live Activity Stats</h2>
+        <span style="color: var(--brand-blue); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em;" class="font-mono">GitHub</span>
+        <h2 id="github-heading" style="font-size: 1.75rem; font-weight: 700; color: #fff; margin-top: 0.5rem;">All-time Commit Count</h2>
       </div>
 
-      <div id="githubStatsStatus" class="font-mono" style="text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1.5rem;">
-        Fetching live GitHub numerical metrics…
+      <div class="github-toolbar">
+        <p id="githubStatsStatus" class="github-status font-mono" role="status" aria-live="polite">
+          Loading public commit count from GitHub…
+        </p>
+        <button id="githubRefresh" class="github-refresh font-mono" type="button">Refresh count</button>
       </div>
 
-      <div class="grid-5">
-        <div class="card" style="padding: 1.25rem; text-align: center;">
-          <div id="ghContributions" style="font-size: 1.75rem; font-weight: 800; color: #60a5fa;">—</div>
-          <div class="font-mono" style="font-size: 0.6875rem; color: var(--text-muted); margin-top: 0.25rem;">CONTRIBUTIONS</div>
+      <div class="card" style="max-width: 34rem; margin: 0 auto; padding: 2.5rem; text-align: center;">
+        <div id="ghCommitCount" style="font-size: clamp(2.5rem, 9vw, 4rem); line-height: 1; font-weight: 800; color: #60a5fa;" aria-live="polite">—</div>
+        <div class="font-mono" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.75rem;">PUBLIC COMMITS · ALL TIME</div>
+        <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 1rem;">
+          Public commits attributed to SCodeGit. Private repositories and commits not linked to this GitHub account are not included.
+        </p>
+        <a href="https://github.com/search?q=author%3ASCodeGit&amp;type=commits" target="_blank" rel="noopener noreferrer" class="font-mono" style="display: inline-block; color: var(--brand-blue); font-size: 0.75rem; margin-top: 1rem; text-decoration: none;">
+          View public commit history ↗
+        </a>
         </div>
-        <div class="card" style="padding: 1.25rem; text-align: center;">
-          <div id="ghRepos" style="font-size: 1.75rem; font-weight: 800;">—</div>
-          <div class="font-mono" style="font-size: 0.6875rem; color: var(--text-muted); margin-top: 0.25rem;">REPOSITORIES</div>
-        </div>
-        <div class="card" style="padding: 1.25rem; text-align: center;">
-          <div id="ghStars" style="font-size: 1.75rem; font-weight: 800;">—</div>
-          <div class="font-mono" style="font-size: 0.6875rem; color: var(--text-muted); margin-top: 0.25rem;">STARS</div>
-        </div>
-        <div class="card" style="padding: 1.25rem; text-align: center;">
-          <div id="ghFollowers" style="font-size: 1.75rem; font-weight: 800;">—</div>
-          <div class="font-mono" style="font-size: 0.6875rem; color: var(--text-muted); margin-top: 0.25rem;">FOLLOWERS</div>
-        </div>
-        <div class="card" style="padding: 1.25rem; text-align: center;">
-          <div id="ghStreak" style="font-size: 1.75rem; font-weight: 800;">—</div>
-          <div class="font-mono" style="font-size: 0.6875rem; color: var(--text-muted); margin-top: 0.25rem;">EXPERIENCE</div>
-        </div>
-      </div>
-
-      <!-- Calendar Output Hub -->
-      <div class="card" style="margin-top: 1.5rem; padding: 1.5rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <span style="font-size: 0.875rem; font-weight: 600;">GitHub Contribution Matrix</span>
-          <a href="https://github.com/SCodeGit" target="_blank" rel="noopener noreferrer" class="font-mono" style="color: var(--brand-blue); font-size: 0.75rem; text-decoration: none;">@SCodeGit ↗</a>
-        </div>
-        <div class="gh-calendar-container">
-          <div id="githubCalendar" aria-label="GitHub contribution calendar"></div>
-        </div>
-      </div>
     </section>
 
     <!-- Projects Section -->
@@ -375,7 +379,7 @@
         </a>
 
         <!-- SCode COE Pasco -->
-        <a href="https://scode-coepasco.online/" target="_blank" rel="noopener noreferrer" class="card card-item" style="text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;" data-keywords="scode coe pasco colleges education ghana past questions pdf learning edtech">
+        <a href="https://scode-pq.thevaltiss.com/" target="_blank" rel="noopener noreferrer" class="card card-item" style="text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;" data-keywords="scode coe pasco colleges education ghana past questions pdf learning edtech">
           <div>
             <div style="height: 11rem; background-color: #0f172a; border-bottom: 1px solid var(--border-dark); position: relative;">
               <img src="https://raw.githubusercontent.com/SCodeGit/trial/main/favicon%20scode.jpg" alt="SCode COE Pasco" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.8;" onerror="this.src='https://raw.githubusercontent.com/SCodeGit/scode.git.io/main/images/scode.jpg'">
@@ -488,7 +492,7 @@
 
       <div class="font-mono" style="font-size: 0.75rem; display: flex; gap: 1.5rem;">
         <a href="https://thevaltiss.com" target="_blank" rel="noopener noreferrer" style="color: var(--text-muted); text-decoration: none;">The Valtiss</a>
-        <a href="https://scode-coepasco.online" target="_blank" rel="noopener noreferrer" style="color: var(--text-muted); text-decoration: none;">COE Pasco</a>
+        <a href="https://scode-pq.thevaltiss.com/" target="_blank" rel="noopener noreferrer" style="color: var(--text-muted); text-decoration: none;">COE Past Questions</a>
         <a href="https://github.com/SCodeGit" target="_blank" rel="noopener noreferrer" style="color: var(--text-muted); text-decoration: none;">GitHub</a>
       </div>
     </div>
@@ -496,10 +500,9 @@
 
   <!-- Embedded Client-Side JavaScript Logic -->
   <script>
-    // Search filter function
     function filterProjects() {
       const query = document.getElementById('projectSearch').value.toLowerCase().trim();
-      const cards = document.querySelectorAll('.card-item');
+      const cards = document.querySelectorAll('.card-item, .repo-card');
       const noResults = document.getElementById('noResults');
       let visibleCount = 0;
 
@@ -516,84 +519,310 @@
       }
     }
 
-    // Fetch Live GitHub Profile Metrics & Contribution Matrix
-    async function fetchGitHubData() {
-      const username = 'SCodeGit';
-      const statusEl = document.getElementById('githubStatsStatus');
+    const githubOwner = 'SCodeGit';
+    const githubApiRoot = 'https://api.github.com';
+
+    async function fetchGitHubResponse(url) {
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 12000);
 
       try {
-        const userRes = await fetch(`https://api.github.com/users/${username}`);
-        if (!userRes.ok) throw new Error('Failed to load user data');
-        const userData = await userRes.json();
+        const response = await fetch(url, {
+          headers: { Accept: 'application/vnd.github+json' },
+          signal: controller.signal
+        });
 
-        document.getElementById('ghRepos').textContent = userData.public_repos || 0;
-        document.getElementById('ghFollowers').textContent = userData.followers || 0;
-        document.getElementById('ghStreak').textContent = '4+ Yrs';
-
-        // Fetch user repositories to compute total stars
-        const reposRes = await fetch(`https://api.github.com/users/${username}/repos?per_page=100`);
-        if (reposRes.ok) {
-          const reposData = await reposRes.json();
-          const totalStars = reposData.reduce((acc, repo) => acc + repo.stargazers_count, 0);
-          document.getElementById('ghStars').textContent = totalStars;
+        if (!response.ok) {
+          throw new Error(`GitHub returned HTTP ${response.status}`);
         }
 
-        // Fetch contribution count via public API fallback
-        const contribRes = await fetch(`https://github-contributions-api.johanneskrauser.now.sh/v1/${username}`);
-        if (contribRes.ok) {
-          const contribData = await contribRes.json();
-          const currentYear = new Date().getFullYear();
-          const currentYearData = contribData.years.find(y => y.year === String(currentYear));
-          document.getElementById('ghContributions').textContent = currentYearData ? currentYearData.total : '250+';
-        } else {
-          document.getElementById('ghContributions').textContent = '250+';
-        }
-
-        if (statusEl) statusEl.textContent = 'Live metrics synchronized from GitHub API.';
-      } catch (err) {
-        console.warn('GitHub API fetch failed:', err);
-        document.getElementById('ghContributions').textContent = '250+';
-        document.getElementById('ghRepos').textContent = '15+';
-        document.getElementById('ghStars').textContent = '5+';
-        document.getElementById('ghFollowers').textContent = '0';
-        document.getElementById('ghStreak').textContent = '4+ Yrs';
-        if (statusEl) statusEl.textContent = 'Using cached ecosystem statistics.';
+        return {
+          data: await response.json(),
+          linkHeader: response.headers.get('Link') || ''
+        };
+      } finally {
+        window.clearTimeout(timeout);
       }
-
-      // Render simplified GitHub contribution grid
-      renderCalendar();
     }
 
-    function renderCalendar() {
-      const calContainer = document.getElementById('githubCalendar');
-      if (!calContainer) return;
+    async function fetchPublicRepositories() {
+      const repositories = [];
+      let nextUrl = `${githubApiRoot}/users/${githubOwner}/repos?per_page=100&sort=updated`;
+      let pageCount = 0;
 
+      while (nextUrl && pageCount < 10) {
+        const result = await fetchGitHubResponse(nextUrl);
+        repositories.push(...result.data);
+        pageCount += 1;
+
+        const nextLink = result.linkHeader.split(',').find(link => link.includes('rel="next"'));
+        const match = nextLink && nextLink.match(/<([^>]+)>/);
+        nextUrl = match ? match[1] : '';
+
+        if (nextUrl && !nextUrl.startsWith(`${githubApiRoot}/`)) {
+          throw new Error('GitHub returned an unexpected repository page URL.');
+        }
+      }
+
+      return { repositories, truncated: Boolean(nextUrl) };
+    }
+
+    function setText(id, value) {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    }
+
+    function createMetaItem(text) {
+      const item = document.createElement('span');
+      item.textContent = text;
+      return item;
+    }
+
+    function renderRepositories(repositories) {
+      const container = document.getElementById('githubRepositories');
+      if (!container) return;
+
+      container.replaceChildren();
+
+      if (!repositories.length) {
+        const emptyState = document.createElement('p');
+        emptyState.className = 'github-status';
+        emptyState.textContent = 'No public repositories were returned by GitHub.';
+        container.appendChild(emptyState);
+        return;
+      }
+
+      const sortedRepositories = [...repositories].sort((a, b) => {
+        return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
+      });
+
+      sortedRepositories.forEach(repository => {
+        const card = document.createElement('a');
+        const url = `https://github.com/${githubOwner}/${encodeURIComponent(repository.name)}`;
+        const description = repository.description || 'Public repository from SCodeGit.';
+        const language = repository.language || 'No language listed';
+        const updatedDate = repository.updated_at
+          ? new Date(repository.updated_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+          : 'Unknown';
+
+        card.className = 'card github-repo repo-card';
+        card.href = url;
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+        card.dataset.keywords = [
+          repository.name,
+          description,
+          language,
+          ...(Array.isArray(repository.topics) ? repository.topics : [])
+        ].join(' ');
+
+        const top = document.createElement('div');
+        const title = document.createElement('h3');
+        const summary = document.createElement('p');
+        title.textContent = repository.name;
+        summary.textContent = description;
+        top.append(title, summary);
+
+        const meta = document.createElement('div');
+        meta.className = 'github-card-meta';
+        meta.append(
+          createMetaItem(`★ ${repository.stargazers_count || 0}`),
+          createMetaItem(`⑂ ${repository.forks_count || 0}`),
+          createMetaItem(language),
+          createMetaItem(`Updated ${updatedDate}`)
+        );
+
+        card.append(top, meta);
+        container.appendChild(card);
+      });
+
+      filterProjects();
+    }
+
+    function renderActivity(events) {
+      const container = document.getElementById('githubActivity');
+      const calendar = document.getElementById('githubCalendar');
+      const activityStatus = document.getElementById('githubCalendarStatus');
+      const eventCounts = new Map();
+      const now = new Date();
+      const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+      start.setUTCDate(start.getUTCDate() - 90);
+
+      events.forEach(event => {
+        const timestamp = Date.parse(event.created_at || '');
+        if (!Number.isFinite(timestamp)) return;
+        const date = new Date(timestamp);
+        if (date < start || date > now) return;
+        const key = date.toISOString().slice(0, 10);
+        eventCounts.set(key, (eventCounts.get(key) || 0) + 1);
+      });
+
+      setText('ghActiveDays', String(eventCounts.size));
+      container.replaceChildren();
+
+      if (!events.length) {
+        container.textContent = 'No recent public events were returned.';
+      } else {
+        const list = document.createElement('ul');
+        list.style.cssText = 'display:grid;gap:.7rem;list-style:none;';
+
+        events.slice(0, 5).forEach(event => {
+          const item = document.createElement('li');
+          const link = document.createElement('a');
+          const eventName = document.createElement('span');
+          const date = document.createElement('time');
+          const repoName = typeof event.repo?.name === 'string' ? event.repo.name : '';
+          const safeRepoName = repoName.split('/').map(encodeURIComponent).join('/');
+          const eventLabels = {
+            PushEvent: 'Pushed updates to',
+            CreateEvent: 'Created a branch or repository in',
+            PullRequestEvent: 'Opened or updated a pull request in',
+            IssuesEvent: 'Updated an issue in',
+            IssueCommentEvent: 'Commented on an issue in',
+            ReleaseEvent: 'Published a release in',
+            WatchEvent: 'Starred',
+            ForkEvent: 'Forked'
+          };
+
+          eventName.textContent = `${eventLabels[event.type] || 'Activity in'} ${repoName || 'a public repository'}`;
+          if (safeRepoName) {
+            link.href = `https://github.com/${safeRepoName}`;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.style.cssText = 'color:var(--text-main);text-decoration:none;';
+            link.appendChild(eventName);
+            item.appendChild(link);
+          } else {
+            item.appendChild(eventName);
+          }
+
+          if (event.created_at) {
+            date.dateTime = event.created_at;
+            date.textContent = new Date(event.created_at).toLocaleDateString(undefined, {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric'
+            });
+            date.style.cssText = 'display:block;color:var(--text-muted);font-size:.72rem;margin-top:.2rem;';
+            item.appendChild(date);
+          }
+
+          list.appendChild(item);
+        });
+
+        container.appendChild(list);
+      }
+
+      calendar.replaceChildren();
       const grid = document.createElement('div');
-      grid.className = 'gh-calendar';
+      grid.className = 'github-calendar';
+      grid.setAttribute('role', 'list');
 
-      // Generate 53 weeks x 7 days
-      for (let w = 0; w < 53; w++) {
+      for (let weekIndex = 0; weekIndex < 13; weekIndex += 1) {
         const week = document.createElement('div');
-        week.className = 'gh-week';
-        for (let d = 0; d < 7; d++) {
+        week.className = 'github-week';
+
+        for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
+          const dayOffset = weekIndex * 7 + dayIndex;
+          const date = new Date(start);
+          date.setUTCDate(start.getUTCDate() + dayOffset);
+          const key = date.toISOString().slice(0, 10);
+          const count = eventCounts.get(key) || 0;
+          const level = count === 0 ? 0 : count === 1 ? 1 : count <= 3 ? 2 : count <= 6 ? 3 : 4;
           const cell = document.createElement('span');
-          // Randomize contribution intensity for visual demonstration fallback
-          const level = Math.random() > 0.65 ? Math.floor(Math.random() * 4) + 1 : 0;
-          cell.className = `gh-cell gh-level-${level}`;
+
+          cell.className = 'github-day';
+          cell.dataset.level = String(level);
+          cell.title = `${count} public event${count === 1 ? '' : 's'} on ${key}`;
+          cell.setAttribute('role', 'listitem');
+          cell.setAttribute('aria-label', cell.title);
           week.appendChild(cell);
         }
+
         grid.appendChild(week);
       }
 
-      calContainer.innerHTML = '';
-      calContainer.appendChild(grid);
+      calendar.appendChild(grid);
+      activityStatus.textContent = 'Each square counts public events returned by GitHub. It is not a full contribution count and excludes private activity.';
     }
 
-    // Initialize on page load
+    async function fetchGitHubData() {
+      const status = document.getElementById('githubStatsStatus');
+      const refreshButton = document.getElementById('githubRefresh');
+      refreshButton.disabled = true;
+      status.classList.remove('github-error');
+      document.getElementById('githubActivity').classList.remove('github-error');
+      status.textContent = 'Refreshing live public GitHub data…';
+
+      const results = await Promise.allSettled([
+        fetchGitHubResponse(`${githubApiRoot}/users/${githubOwner}`),
+        fetchPublicRepositories(),
+        fetchGitHubResponse(`${githubApiRoot}/users/${githubOwner}/events/public?per_page=100`)
+      ]);
+      const errors = [];
+
+      if (results[0].status === 'fulfilled') {
+        const profile = results[0].value.data;
+        setText('ghRepos', new Intl.NumberFormat().format(profile.public_repos));
+        setText('ghFollowers', new Intl.NumberFormat().format(profile.followers));
+      } else {
+        errors.push('profile');
+        setText('ghRepos', 'Unavailable');
+        setText('ghFollowers', 'Unavailable');
+      }
+
+      if (results[1].status === 'fulfilled') {
+        const { repositories, truncated } = results[1].value;
+        const totalStars = repositories.reduce((sum, repository) => sum + (repository.stargazers_count || 0), 0);
+        const languageCounts = new Map();
+        repositories.forEach(repository => {
+          if (repository.language) {
+            languageCounts.set(repository.language, (languageCounts.get(repository.language) || 0) + 1);
+          }
+        });
+        const topLanguage = [...languageCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+
+        setText('ghStars', new Intl.NumberFormat().format(totalStars));
+        setText('ghLanguage', topLanguage ? topLanguage[0] : '—');
+        renderRepositories(repositories);
+        if (truncated) errors.push('some repository pages');
+      } else {
+        errors.push('repositories');
+        setText('ghStars', 'Unavailable');
+        setText('ghLanguage', 'Unavailable');
+        const repoContainer = document.getElementById('githubRepositories');
+        repoContainer.replaceChildren();
+        const errorMessage = document.createElement('p');
+        errorMessage.className = 'github-status github-error';
+        errorMessage.textContent = 'Could not load repositories. Check your connection or try again shortly.';
+        repoContainer.appendChild(errorMessage);
+      }
+
+      if (results[2].status === 'fulfilled') {
+        renderActivity(results[2].value.data);
+      } else {
+        errors.push('activity');
+        setText('ghActiveDays', 'Unavailable');
+        const activity = document.getElementById('githubActivity');
+        activity.classList.add('github-error');
+        activity.textContent = 'Could not load recent public activity. Check your connection or try again shortly.';
+      }
+
+      if (errors.length) {
+        status.classList.add('github-error');
+        status.textContent = `Some GitHub data could not load (${errors.join(', ')}). Try refreshing; GitHub limits unauthenticated API requests.`;
+      } else {
+        status.textContent = `Live from GitHub · refreshed ${new Date().toLocaleTimeString()}.`;
+      }
+
+      refreshButton.disabled = false;
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
-      fetchGitHubData();
       const yearEl = document.getElementById('year');
       if (yearEl) yearEl.textContent = new Date().getFullYear();
+      document.getElementById('githubRefresh').addEventListener('click', fetchGitHubData);
+      fetchGitHubData();
     });
   </script>
 </body>
